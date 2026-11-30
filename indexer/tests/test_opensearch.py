@@ -157,7 +157,7 @@ def test_index_opensearch_indexes_additional_information(
     ]
 
 
-def test_index_opensearch_additional_information_no_index_when_no_extras(
+def test_index_opensearch_additional_information_empty_when_no_extras(
     collection_factory,
     package_factory,
     configured_opensearch_client,
@@ -222,7 +222,7 @@ def test_index_opensearch_indexes_topic(
     assert indexed["topic"] == "Business and economy"
 
 
-def test_index_opensearch_indexes_no_index_topic(
+def test_index_opensearch_indexes_empty_topic(
     collection_factory,
     package_factory,
     configured_opensearch_client,
@@ -291,7 +291,7 @@ def test_index_opensearch_indexes_licence_without_url(
 
 
 @pytest.mark.parametrize("license_id", ["not-a-real-licence", None])
-def test_index_opensearch_licence_no_index_when_unknown_or_missing(
+def test_index_opensearch_licence_empty_when_unknown_or_missing(
     license_id,
     collection_factory,
     package_factory,
@@ -341,7 +341,7 @@ def test_index_opensearch_indexes_licence_custom_plain_value(
     assert indexed["licence_custom"] == "Custom licence terms"
 
 
-def test_index_opensearch_licence_custom_no_index_when_no_extra(
+def test_index_opensearch_licence_custom_empty_when_no_extra(
     collection_factory,
     package_factory,
     configured_opensearch_client,
@@ -425,7 +425,7 @@ def test_index_opensearch_prefers_package_extras_over_org_extras_for_contact(
     assert indexed[indexed_field] == "package-value"
 
 
-def test_index_opensearch_contact_no_index_when_no_extras(
+def test_index_opensearch_contact_empty_when_no_extras(
     collection_factory,
     package_factory,
     configured_opensearch_client,
@@ -867,7 +867,7 @@ def test_index_ckan_normalises_resource_format(
     resource_factory(package["id"], id="dotted", format=".csv.")
     resource_factory(package["id"], id="lowercase", format="csv")
     resource_factory(package["id"], id="padded", format=" CSV ")
-    resource_factory(package["id"], id="no_index", format="")
+    resource_factory(package["id"], id="empty", format="")
     index_name = f"{opensearch_datasets_name}-resources"
 
     opensearch.index_ckan(index_name=index_name)
@@ -877,7 +877,7 @@ def test_index_ckan_normalises_resource_format(
     assert formats["dotted"] == "CSV"
     assert formats["lowercase"] == "CSV"
     assert formats["padded"] == "CSV"
-    assert formats["no_index"] == ""
+    assert formats["empty"] == ""
 
 
 def test_index_opensearch_with_ckan_row_limit_keeps_oldest_packages(
