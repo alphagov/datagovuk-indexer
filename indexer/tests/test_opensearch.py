@@ -1,5 +1,5 @@
 from datetime import UTC, date, datetime
-from unittest.mock import patch, Mock, call
+from unittest.mock import call, patch
 from uuid import uuid5
 
 import opensearchpy
@@ -1112,11 +1112,11 @@ def test_extract_additional_information_includes_type():
     assert additional_information[2]["type"] == "json"
 
 
-class mock_client:
-    class mock_get:
+class MockClient:
+    class MockGet:
         def __init__(self, index_type):
             match index_type:
-                case 'full':
+                case "full":
                     self.data = {
                         "datasets-2026-11-27t10.00.00+00.00": "1",
                         "datasets-2026-11-27t11.00.00+00.00": "2",
@@ -1126,50 +1126,49 @@ class mock_client:
                         "collections-2026-11-27t11.00.00+00.00": "5",
                         "collections-2026-11-27t10.00.00+00.00": "6",
                         "collections-2026-11-27t13.00.00+00.00": "9",
-                        "other": "8"
+                        "other": "8",
                     }
-                case 'single': 
+                case "single":
                     self.data = {
                         "datasets-2026-11-27t10.00.00+00.00": "1",
                         "collections-2026-11-27t12.00.00+00.00": "4",
-                        "other": "8"
+                        "other": "8",
                     }
-                case 'no_index':
+                case "no_index":
                     self.data = {}
-            
+
         def get(self, index):
             return self.data
 
-    def __init__(self, index_type='full'):
-        self.indices = self.mock_get(index_type)
+    def __init__(self, index_type="full"):
+        self.indices = self.MockGet(index_type)
 
 
 @patch("indexer.opensearch.delete_index")
-@patch("indexer.opensearch.get_client", return_value=mock_client())
+@patch("indexer.opensearch.get_client", return_value=MockClient())
 def test_delete_old_indices(mocker, mock_delete):
-    opensearch.delete_old_indices() 
-
-    assert mock_delete.call_count == 4
+    opensearch.delete_old_indices()
     calls = [
         call("collections-2026-11-27t10.00.00+00.00"),
         call("collections-2026-11-27t11.00.00+00.00"),
         call("datasets-2026-11-27t10.00.00+00.00"),
         call("datasets-2026-11-27t11.00.00+00.00"),
     ]
+    assert mock_delete.call_count == len(calls)
     mock_delete.assert_has_calls(calls)
 
 
 @patch("indexer.opensearch.delete_index")
-@patch("indexer.opensearch.get_client", return_value=mock_client('no_index'))
+@patch("indexer.opensearch.get_client", return_value=MockClient("no_index"))
 def test_delete_old_indices_works_with_no_index(mocker, mock_delete):
-    opensearch.delete_old_indices() 
+    opensearch.delete_old_indices()
 
     assert mock_delete.call_count == 0
 
 
 @patch("indexer.opensearch.delete_index")
-@patch("indexer.opensearch.get_client", return_value=mock_client('single'))
+@patch("indexer.opensearch.get_client", return_value=MockClient("single"))
 def test_delete_old_indices_works_with_single_index(mocker, mock_delete):
-    opensearch.delete_old_indices() 
+    opensearch.delete_old_indices()
 
     assert mock_delete.call_count == 0
