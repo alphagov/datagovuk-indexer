@@ -670,7 +670,7 @@ def delete_old_indices():
     dataset_keys = []
     collection_keys = []
 
-    for key in opensearch_client.indices.get(index='*').keys():
+    for key in opensearch_client.indices.get(index="*"):
         if key.startswith("datasets-"):
             dataset_keys.append(key)
         elif key.startswith("collections-"):
@@ -681,7 +681,7 @@ def delete_old_indices():
         for key in index[:-2]:
             delete_index(key)
 
-    logger.info(f"Retaining: {collection_keys[-2:]}, {dataset_keys[-2:]}")
+    logger.info("Retaining: %s, %s", collection_keys[-2:], dataset_keys[-2:])
 
 
 def clear_opensearch():
