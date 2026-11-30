@@ -634,10 +634,7 @@ def delete_old_indices():
         elif key.startswith(f"{config.COLLECTIONS_INDEX['name']}-"):
             collection_keys.append(key)
 
-    aliases = []
-    for index, value in opensearch_client.indices.get_alias().items():
-        if value.get("aliases"):
-            aliases.append(index)
+    aliases = [index for index, value in opensearch_client.indices.get_alias().items() if value.get("aliases")]
 
     # sort and delete up to the last 2 keys
     for index in [sorted(collection_keys), sorted(dataset_keys)]:
