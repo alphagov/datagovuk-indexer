@@ -66,6 +66,7 @@ def clear_opensearch(
         client.indices.delete_index_template(name=opensearch_datasets_template_name, ignore=[404])
         client.indices.delete(index=f"{opensearch_collections_prefix}*", ignore=[404])
         client.indices.delete_index_template(name=opensearch_collections_template_name, ignore=[404])
+        client.indices.delete(index="other-test", ignore=[404])
 
     return _clear
 
