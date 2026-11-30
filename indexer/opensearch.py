@@ -629,14 +629,22 @@ def delete_old_indices():
     collection_keys = []
 
     for key in opensearch_client.indices.get(index="*"):
-        if key.startswith("datasets-"):
+        if key.startswith(f"{config.DATASETS_INDEX['name']}-"):
             dataset_keys.append(key)
-        elif key.startswith("collections-"):
+        elif key.startswith(f"{config.COLLECTIONS_INDEX['name']}-"):
             collection_keys.append(key)
+
+    aliases = []
+    for index, value in opensearch_client.indices.get_alias().items():
+        if value.get("aliases"):
+            aliases.append(index)
 
     # sort and delete up to the last 2 keys
     for index in [sorted(collection_keys), sorted(dataset_keys)]:
         for key in index[:-2]:
+            if key in aliases:
+                logger.info("Cannot delete index as it is an alias: %s", key)
+                continue
             delete_index(key)
 
     logger.info("Retaining: %s, %s", collection_keys[-2:], dataset_keys[-2:])
