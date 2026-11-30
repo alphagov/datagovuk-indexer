@@ -157,7 +157,7 @@ def test_index_opensearch_indexes_additional_information(
     ]
 
 
-def test_index_opensearch_additional_information_empty_when_no_extras(
+def test_index_opensearch_additional_information_no_index_when_no_extras(
     collection_factory,
     package_factory,
     configured_opensearch_client,
@@ -222,7 +222,7 @@ def test_index_opensearch_indexes_topic(
     assert indexed["topic"] == "Business and economy"
 
 
-def test_index_opensearch_indexes_empty_topic(
+def test_index_opensearch_indexes_no_index_topic(
     collection_factory,
     package_factory,
     configured_opensearch_client,
@@ -291,7 +291,7 @@ def test_index_opensearch_indexes_licence_without_url(
 
 
 @pytest.mark.parametrize("license_id", ["not-a-real-licence", None])
-def test_index_opensearch_licence_empty_when_unknown_or_missing(
+def test_index_opensearch_licence_no_index_when_unknown_or_missing(
     license_id,
     collection_factory,
     package_factory,
@@ -341,7 +341,7 @@ def test_index_opensearch_indexes_licence_custom_plain_value(
     assert indexed["licence_custom"] == "Custom licence terms"
 
 
-def test_index_opensearch_licence_custom_empty_when_no_extra(
+def test_index_opensearch_licence_custom_no_index_when_no_extra(
     collection_factory,
     package_factory,
     configured_opensearch_client,
@@ -425,7 +425,7 @@ def test_index_opensearch_prefers_package_extras_over_org_extras_for_contact(
     assert indexed[indexed_field] == "package-value"
 
 
-def test_index_opensearch_contact_empty_when_no_extras(
+def test_index_opensearch_contact_no_index_when_no_extras(
     collection_factory,
     package_factory,
     configured_opensearch_client,
@@ -867,7 +867,7 @@ def test_index_ckan_normalises_resource_format(
     resource_factory(package["id"], id="dotted", format=".csv.")
     resource_factory(package["id"], id="lowercase", format="csv")
     resource_factory(package["id"], id="padded", format=" CSV ")
-    resource_factory(package["id"], id="empty", format="")
+    resource_factory(package["id"], id="no_index", format="")
     index_name = f"{opensearch_datasets_name}-resources"
 
     opensearch.index_ckan(index_name=index_name)
@@ -877,7 +877,7 @@ def test_index_ckan_normalises_resource_format(
     assert formats["dotted"] == "CSV"
     assert formats["lowercase"] == "CSV"
     assert formats["padded"] == "CSV"
-    assert formats["empty"] == ""
+    assert formats["no_index"] == ""
 
 
 def test_index_opensearch_with_ckan_row_limit_keeps_oldest_packages(
@@ -1246,19 +1246,35 @@ def test_extract_additional_information_includes_type():
 
 class mock_client:
     class mock_get:
+        def __init__(self, index_type):
+            match index_type:
+                case 'full':
+                    self.data = {
+                        "datasets-2026-11-27t10.00.00+00.00": "1",
+                        "datasets-2026-11-27t11.00.00+00.00": "2",
+                        "datasets-2026-11-27t12.00.00+00.00": "3",
+                        "datasets-2026-11-27t13.00.00+00.00": "7",
+                        "collections-2026-11-27t12.00.00+00.00": "4",
+                        "collections-2026-11-27t11.00.00+00.00": "5",
+                        "collections-2026-11-27t10.00.00+00.00": "6",
+                        "collections-2026-11-27t13.00.00+00.00": "9",
+                        "other": "8"
+                    }
+                case 'single': 
+                    self.data = {
+                        "datasets-2026-11-27t10.00.00+00.00": "1",
+                        "collections-2026-11-27t12.00.00+00.00": "4",
+                        "other": "8"
+                    }
+                case 'no_index':
+                    self.data = {}
+            
         def get(self, index):
-            return {
-                "datasets-2026-11-27t10.00.00+00.00": "1",
-                "datasets-2026-11-27t11.00.00+00.00": "2",
-                "datasets-2026-11-27t12.00.00+00.00": "3",
-                "datasets-2026-11-27t13.00.00+00.00": "7",
-                "collections-2026-11-27t12.00.00+00.00": "4",
-                "collections-2026-11-27t11.00.00+00.00": "5",
-                "collections-2026-11-27t10.00.00+00.00": "6",
-                "collections-2026-11-27t13.00.00+00.00": "9",
-                "other": "8"
-            }
-    indices = mock_get()
+            return self.data
+
+    def __init__(self, index_type='full'):
+        self.indices = self.mock_get(index_type)
+
 
 @patch("indexer.opensearch.delete_index")
 @patch("indexer.opensearch.get_client", return_value=mock_client())
@@ -1273,3 +1289,19 @@ def test_delete_old_indices(mocker, mock_delete):
         call("datasets-2026-11-27t11.00.00+00.00"),
     ]
     mock_delete.assert_has_calls(calls)
+
+
+@patch("indexer.opensearch.delete_index")
+@patch("indexer.opensearch.get_client", return_value=mock_client('no_index'))
+def test_delete_old_indices_works_with_no_index(mocker, mock_delete):
+    opensearch.delete_old_indices() 
+
+    assert mock_delete.call_count == 0
+
+
+@patch("indexer.opensearch.delete_index")
+@patch("indexer.opensearch.get_client", return_value=mock_client('single'))
+def test_delete_old_indices_works_with_single_index(mocker, mock_delete):
+    opensearch.delete_old_indices() 
+
+    assert mock_delete.call_count == 0
