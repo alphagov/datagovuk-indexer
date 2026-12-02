@@ -73,6 +73,7 @@ def _setup_datasets_index():
                         },
                     },
                 },
+                "max_result_window": config.DATASETS_INDEX["settings"]["max_result_window"],
             },
             "mappings": {
                 "properties": {
@@ -508,6 +509,14 @@ async def _opensearch_index_ckan(index_name, row_limit=None, created_since=None)
                 logger.warning("Failed to index document: %s", info)
 
         logger.info("Indexing complete! Successfully indexed %s documents.", success_count)
+        max_result_window = config.DATASETS_INDEX["settings"]["max_result_window"]
+        if success_count > max_result_window:
+            logger.warning(
+                "Number of dataset records indexed %s was greater than opensearch max_results_window %s. "
+                "This may lead to search results being truncated on datagovuk frontend.",
+                success_count,
+                max_result_window,
+            )
 
         await opensearch_client.close()
         return {

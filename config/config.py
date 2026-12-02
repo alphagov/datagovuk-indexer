@@ -10,6 +10,7 @@ DATASETS_INDEX = {
     "settings": {
         "number_of_shards": 1,
         "number_of_replicas": 1,
+        "max_result_window": 100_000,
     },
     "priority": 100,
 }
