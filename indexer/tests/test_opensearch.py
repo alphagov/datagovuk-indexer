@@ -682,6 +682,52 @@ def test_index_opensearch_publishes_with_configured_replicas(
     )
 
 
+def test_new_datasets_indices_are_created_with_max_result_window(
+    configured_opensearch_client,
+    opensearch_datasets_name,
+):
+    opensearch_client = configured_opensearch_client
+    datasets_index = f"{opensearch_datasets_name}-x"
+    opensearch_client.indices.create(index=datasets_index)
+
+    settings = opensearch_client.indices.get_settings(index=datasets_index)
+    assert settings[datasets_index]["settings"]["index"]["max_result_window"] == str(
+        config.DATASETS_INDEX["settings"]["max_result_window"],
+    )
+
+
+def test_index_ckan_logs_warning_when_indexed_count_exceeds_max_result_window(
+    package_factory,
+    configured_opensearch_client,
+    opensearch_datasets_name,
+    caplog,
+    monkeypatch,
+):
+    monkeypatch.setitem(config.DATASETS_INDEX["settings"], "max_result_window", 1)
+    package_factory()
+    package_factory()
+
+    opensearch.index_ckan(index_name=f"{opensearch_datasets_name}-x")
+
+    assert "Number of dataset records indexed 2 was greater than opensearch max_results_window 1" in caplog.text
+
+
+def test_index_ckan_does_not_log_warning_when_indexed_count_within_max_result_window(
+    package_factory,
+    configured_opensearch_client,
+    opensearch_datasets_name,
+    caplog,
+    monkeypatch,
+):
+    monkeypatch.setitem(config.DATASETS_INDEX["settings"], "max_result_window", 2)
+    package_factory()
+    package_factory()
+
+    opensearch.index_ckan(index_name=f"{opensearch_datasets_name}-x")
+
+    assert "max_results_window" not in caplog.text
+
+
 def test_index_opensearch_with_ckan_row_limit(
     collection_factory,
     package_factory,
