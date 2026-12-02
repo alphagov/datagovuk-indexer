@@ -49,7 +49,9 @@ CANONICAL_FORMATS = [
     OTHER,
 ]
 
-
+# free-text format entries to canonical entries.  This will drift out of date over time,
+# because more free-text formats will likely accumulate in ckan.  But for now this is allows
+# a simple/efficient transformation
 FORMAT_MAPPINGS = {
     # zip
     "7z": ZIP,
@@ -65,7 +67,6 @@ FORMAT_MAPPINGS = {
     "xml (tgz file)": ZIP,
     "xml / zip": ZIP,
     "xml/zip": ZIP,
-    ZIP: ZIP,
     "zip / zip": ZIP,
     "zipped shapefile": ZIP,
     # xml
@@ -81,7 +82,6 @@ FORMAT_MAPPINGS = {
     "metadata": XML,
     "rdf": XML,
     "rss": XML,
-    XML: XML,
     "xsd": XML,
     "xsl": XML,
     "xslt": XML,
@@ -96,7 +96,6 @@ FORMAT_MAPPINGS = {
     "microsoft excel": XLS,
     "xlam": XLS,
     "xlb": XLS,
-    XLS: XLS,
     "xls / xlsx": XLS,
     "xlsb": XLS,
     "xlsm": XLS,
@@ -107,7 +106,6 @@ FORMAT_MAPPINGS = {
     "xslx": XLS,
     # wms
     "ogc wms": WMS,
-    WMS: WMS,
     "wmts": WMS,
     # wfs
     "ogc api - features": WFS,
@@ -122,25 +120,21 @@ FORMAT_MAPPINGS = {
     "sbx": SHP,
     "shape": SHP,
     "shapefile": SHP,
-    SHP: SHP,
     "shx": SHP,
     # pdf
     "0_v2 / pdf": PDF,
     "1 / pdf": PDF,
     "pd": PDF,
-    PDF: PDF,
     "pdf / pdf": PDF,
     "pdf document": PDF,
     "web-optimised pdf": PDF,
     # kml
     "https://www.iana.org/assignments/media-types/application/vnd.google-earth.kml+xml": KML,
-    KML: KML,
     "kmx": KML,
     "kmz": KML,
     # json
     "https://www.iana.org/assignments/media-types/application/json": JSON,
     "https://www.iana.org/assignments/media-types/application/ld+json": JSON,
-    JSON: JSON,
     "json1.0": JSON,
     "json2.0": JSON,
     # html
@@ -152,7 +146,6 @@ FORMAT_MAPPINGS = {
     "gis online map": HTML,
     "hml": HTML,
     "htm": HTML,
-    HTML: HTML,
     "html+rdfa": HTML,
     "html5": HTML,
     "htmlhtml": HTML,
@@ -183,7 +176,6 @@ FORMAT_MAPPINGS = {
     "website containing data files": HTML,
     "wep page": HTML,
     # geojson
-    "geojson": GEOJSON,
     # esri rest
     "arcgis experience": ESRIREST,
     "arcgis geoservices rest api": ESRIREST,
@@ -195,7 +187,6 @@ FORMAT_MAPPINGS = {
     "esri geoservice": ESRIREST,
     "esri map": ESRIREST,
     "esri open data site": ESRIREST,
-    ESRIREST: ESRIREST,
     "esri rest api": ESRIREST,
     "esri rest service": ESRIREST,
     "feature server": ESRIREST,
@@ -203,7 +194,6 @@ FORMAT_MAPPINGS = {
     "map service": ESRIREST,
     # csv
     "cav": CSV,
-    CSV: CSV,
     "csv / csv": CSV,
     "csv file": CSV,
     "cvc": CSV,
