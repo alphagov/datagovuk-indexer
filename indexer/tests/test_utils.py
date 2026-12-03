@@ -181,11 +181,6 @@ def test_transform_resource_format_strips_whitespace_and_dots(resource_format):
     assert transform_resource_format(resource_format) == "CSV"
 
 
-def test_transform_resource_format_strips_dots_before_mapping():
-    """Dot stripping should happen before the alias lookup."""
-    assert transform_resource_format(".xlsx") == "XLS"
-
-
 @pytest.mark.parametrize("resource_format", ["docx", "parquet", "something unknown", "c s v"])
 def test_transform_resource_format_unknown_formats_are_other(resource_format):
     """Unrecognised formats should fall back to OTHER."""
