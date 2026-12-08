@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        environment: [integration, staging] # add production with a reviewer gate in settings -> environment -> production later
+        environment: [integration, staging, test] # add production with a reviewer gate in settings -> environment -> production later
     environment: ${{ matrix.environment }}
     permissions:
       id-token: write
