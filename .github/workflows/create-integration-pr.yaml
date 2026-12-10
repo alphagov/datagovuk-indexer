@@ -17,10 +17,10 @@ jobs:
     name: Create integration charts PR
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout datagovuk repository
+      - name: Checkout datagovuk-indexer repository
         uses: actions/checkout@v7.0.1
         with:
-          repository: alphagov/datagovuk
+          repository: alphagov/datagovuk-indexer
       - name: Update integration SHA
         run: bash ./docker/create-pr.sh
         env:
