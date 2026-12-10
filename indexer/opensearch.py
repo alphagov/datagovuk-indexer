@@ -52,6 +52,7 @@ def get_async_client() -> AsyncOpenSearch:
 
 
 def setup_indices():
+    asyncio.sleep(3000)  # to enable debugging in the opensearch indexer
     _setup_datasets_index()
     _setup_collections_index()
 
