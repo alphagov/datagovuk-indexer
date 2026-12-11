@@ -3,6 +3,9 @@ import logging
 import sys
 from datetime import date
 
+import sentry_sdk
+
+from config import config
 from indexer.opensearch import clear_opensearch, index_opensearch
 
 logging.basicConfig(
@@ -10,6 +13,13 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(levelname)s: %(asctime)s: %(message)s",
 )
+
+# The default LoggingIntegration sends logger.error() calls to Sentry as events
+if config.SENTRY_DSN:
+    sentry_sdk.init(
+        dsn=config.SENTRY_DSN,
+        environment=config.SENTRY_ENVIRONMENT,
+    )
 
 
 def main():
@@ -35,7 +45,9 @@ def main():
     args = parser.parse_args()
 
     if args.operation == "index":
-        index_opensearch(ckan_row_limit=args.ckan_row_limit, ckan_created_since=args.ckan_created_since)
+        success = index_opensearch(ckan_row_limit=args.ckan_row_limit, ckan_created_since=args.ckan_created_since)
+        if not success:
+            sys.exit(1)
     elif args.operation == "clear":
         clear_opensearch()
 

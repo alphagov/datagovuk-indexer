@@ -45,6 +45,13 @@ You can override environment variables for your local copy by editing .envs/.loc
 | AWS_SECRET_ACCESS_KEY | All |
 | AWS_REGION | All |
 
+#### Optional environment variables
+
+| name | description |
+|---|---|
+| SENTRY_DSN | Sentry project DSN. Sentry error reporting is disabled when unset. |
+| SENTRY_ENVIRONMENT | Environment name reported to Sentry (default `local`). |
+
 ### Bring up the project under docker
 
 `just up`
