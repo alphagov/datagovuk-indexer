@@ -40,4 +40,4 @@ DATAGOVUK_URL = env("DATAGOVUK_URL", default="https://data.gov.uk")
 AWS_REGION = env("AWS_REGION", default="eu-west-2")
 
 SENTRY_DSN = env("SENTRY_DSN", default=None)
-SENTRY_ENVIRONMENT = env("SENTRY_ENVIRONMENT", default="local")
+SENTRY_ENVIRONMENT = env("SENTRY_ENVIRONMENT", default="production")
