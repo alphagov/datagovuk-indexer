@@ -728,6 +728,51 @@ def test_index_ckan_does_not_log_warning_when_indexed_count_within_max_result_wi
     assert "max_results_window" not in caplog.text
 
 
+@freeze_time("2026-08-28")
+def test_index_opensearch_fails_if_ckan_count_exceeds_max_result_window(
+    collection_factory,
+    package_factory,
+    configured_opensearch_client,
+    opensearch_datasets_prefix,
+    opensearch_collections_name,
+    caplog,
+    monkeypatch,
+):
+    monkeypatch.setitem(config.DATASETS_INDEX["settings"], "max_result_window", 1)
+    package_factory()
+    package_factory()
+
+    result = opensearch.index_opensearch()
+
+    assert result is False
+    assert "Count of CKAN datasets (2) exceeded opensearch `max_result_window` (1)." in caplog.text
+    assert not configured_opensearch_client.indices.get(index=f"{opensearch_datasets_prefix}*", ignore=[404])
+    # Collections are indexed and published before CKAN, so they remain available
+    collections_aliases = configured_opensearch_client.indices.get_alias(name=opensearch_collections_name)
+    assert list(collections_aliases.keys()) == [f"{opensearch_collections_name}-2026-08-28t00.00.00+00.00"]
+
+
+@freeze_time("2026-08-28")
+def test_index_opensearch_succeeds_if_ckan_count_equals_max_result_window(
+    collection_factory,
+    package_factory,
+    configured_opensearch_client,
+    opensearch_datasets_name,
+    caplog,
+    monkeypatch,
+):
+    monkeypatch.setitem(config.DATASETS_INDEX["settings"], "max_result_window", 2)
+    package_factory()
+    package_factory()
+
+    result = opensearch.index_opensearch()
+
+    assert result is True
+    assert "exceeded opensearch `max_result_window`" not in caplog.text
+    datasets_aliases = configured_opensearch_client.indices.get_alias(name=opensearch_datasets_name)
+    assert list(datasets_aliases.keys()) == [f"{opensearch_datasets_name}-2026-08-28t00.00.00+00.00"]
+
+
 def test_index_opensearch_with_ckan_row_limit(
     collection_factory,
     package_factory,

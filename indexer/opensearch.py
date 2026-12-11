@@ -631,6 +631,15 @@ def index_opensearch(ckan_row_limit=None, ckan_created_since: date | None = None
         logger.error("Failed to index CKAN datasets/packages.")
         delete_index(datasets_index_name)
         return False
+    if ckan_success_count > config.DATASETS_INDEX["settings"]["max_result_window"]:
+        logger.error(
+            "Count of CKAN datasets (%d) exceeded opensearch `max_result_window` (%d).",
+            ckan_success_count,
+            config.DATASETS_INDEX["settings"]["max_result_window"],
+        )
+        delete_index(datasets_index_name)
+        return False
+
     publish_index(
         index_name=datasets_index_name,
         index_alias=config.DATASETS_INDEX["name"],
