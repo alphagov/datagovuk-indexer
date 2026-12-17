@@ -14,6 +14,7 @@ git config --global user.email "datagovuk-ci@users.noreply.github.com"
 git config --global user.name "datagovuk-ci"
 
 gh auth setup-git
+# git clone https://github.com/alphagov/govuk-dgu-charts.git charts
 git clone -b add-indexer-cronjob https://github.com/alphagov/govuk-dgu-charts.git charts
 
 cd charts/charts/datagovuk/images
@@ -33,8 +34,10 @@ for ENV in $(echo $ENVS | tr "," " "); do
       if git ls-remote --exit-code --heads origin "${BRANCH}" >/dev/null 2>&1; then
         echo "Branch ${BRANCH} already exists on govuk-dgu-charts — skipping"
       else
-        git fetch --quiet origin main
-        git checkout -b "${BRANCH}" origin/main
+        # git fetch --quiet origin main
+        # git checkout -b "${BRANCH}" origin/main
+        git fetch --quiet origin add-indexer-cronjob
+        git checkout -b "${BRANCH}" origin/add-indexer-cronjob
         git commit -m "Update indexer image tags for ${ENV} to ${IMAGE_TAG}"
         git push --set-upstream origin "${BRANCH}"
         gh pr create --title "Update indexer image tags for ${ENV} (${IMAGE_TAG})" --base main --head "${BRANCH}" --fill --repo alphagov/govuk-dgu-charts
